@@ -44,6 +44,7 @@ const som=(()=>{
  const btn=document.querySelector('#som')
  const music=new Audio('data:audio/mpeg;base64,'+clips.forro)
  music.loop=true
+ music.autoplay=true
  music.preload='auto'
  music.setAttribute('playsinline','')
  document.body.append(music)
@@ -60,11 +61,13 @@ const som=(()=>{
  function label(symbol,title){
    btn.textContent=symbol;btn.setAttribute('aria-label',title)
  }
- function failure(){
+ let attempt=0
+ function failure(err){
    if(muted||document.hidden||!requested)return
    started=false;requested=false;music.pause()
-   label('🔇','Tentar ligar o som')
-   show('Toque em 🔇 para tentar ligar o som novamente.')
+   clearTimeout(timeout)
+   label('🔈','Ligar som')
+   if(err?.name!=='NotAllowedError')show('Toque na tela para ativar o som.')
  }
  music.onerror=failure
  music.ontimeupdate=()=>{
@@ -92,15 +95,16 @@ const som=(()=>{
    }
    if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>show('Toque em um emoji para ativar os efeitos.'))
  }
- function start(){
-   if(muted)return
-   prepare()
-   if(requested&&!music.paused)return
+ function start(auto=false){
+   if(muted||document.hidden)return
+   if(!auto)prepare()
+   if(requested&&!music.paused&&(started||auto))return
+   const ticket=++attempt
    requested=true;started=false;label('…','Iniciando som')
    clearTimeout(timeout)
    timeout=setTimeout(()=>{if(!started)failure()},4000)
    music.volume=.68
-   music.play().catch(e=>{if(e.name!=='AbortError')failure()})
+   music.play().catch(e=>{if(ticket===attempt&&e.name!=='AbortError')failure(e)})
  }
  function stop(){
    epoch++;clearTimeout(timer)
@@ -131,7 +135,7 @@ const som=(()=>{
    if(delay)timer=setTimeout(run,delay*1000);else run()
  }
  function pause(){
-   clearTimeout(timeout);stop();music.pause();started=false
+   attempt++;music.autoplay=false;clearTimeout(timeout);stop();music.pause();started=false
    if(ctx)ctx.suspend().catch(()=>{})
  }
  btn.onclick=()=>{
@@ -141,8 +145,15 @@ const som=(()=>{
  }
  document.addEventListener('visibilitychange',()=>{
    if(document.hidden)pause()
-   else if(requested&&!muted)start()
+   else if(!muted)start(!ctx)
  })
+ function unlock(event){
+   if(muted||btn.contains(event.target)||event.repeat)return
+   if(!started||music.paused||!ctx||ctx.state!=='running')start()
+ }
+ for(const name of ['touchend','pointerup','click','keydown'])
+   document.addEventListener(name,unlock,{capture:true,passive:true})
+ start(true)
  return {start,stop,play}
 })()
 </script><script>
