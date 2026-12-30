@@ -315,7 +315,7 @@ function board(){
 }
 function cinema(){
  view('cinema');let b=$('#board');b.hidden=false
- b.innerHTML='<h2>SESSÃO RONILDO</h2><p>Desenhos completos • 28 s cada</p>'+['A dança do Ronildo','A fuga da 51'].map((n,i)=>'<button onclick="movie(\''+(i?'fuga':'baile')+'\',0,28,cinema)"><b>▶</b>'+n+'</button>').join('')+'<button class="hot" onclick="story()">Jogar história ➜</button>'
+ b.innerHTML='<h2>SESSÃO RONILDO</h2><p>Desenhos completos • 32 s e 28 s</p>'+['A dança do Ronildo','A fuga da 51'].map((n,i)=>'<button onclick="movie(\''+(i?'fuga':'baile')+'\',0,'+(i?28:31.75)+',cinema)"><b>▶</b>'+n+'</button>').join('')+'<button class="hot" onclick="story()">Jogar história ➜</button>'
 }
 function playFilm(file,start,end,done){
  let id=serial,finished=false
@@ -323,7 +323,7 @@ function playFilm(file,start,end,done){
  function complete(){if(finished||id!==serial)return;finished=true;done()}
  function retry(){if(id!==serial||finished)return;resume.hidden=false;resume.textContent=film.error?'↻ Recarregar vídeo':'▶ Continuar';resume.onclick=()=>{if(film.error){film.load();film.currentTime=start}play()}}
  function play(){resume.hidden=true;film.play().catch(retry)}
- film.src=file+'.mp4?v=4';film.currentTime=start
+ film.src=file+'.mp4?v=5';film.currentTime=start
  film.ontimeupdate=()=>{if(film.currentTime>=end)complete()}
  film.onended=complete;film.onerror=retry;film.onpause=()=>{if(!film.ended&&film.paused)retry()};film.onplaying=()=>resume.hidden=true
  play();return complete
@@ -332,7 +332,7 @@ function movie(file,start,end,done){
  view('movie');skip.hidden=false;skip.textContent=done===cinema?'Voltar':'Pular ▶'
  skip.onclick=playFilm(file,start,end,done)
 }
-function story(){movie('baile',0,28,()=>movie('fuga',0,8.35,()=>launch(1)))}
+function story(){movie('baile',0,31.75,()=>movie('fuga',0,8.35,()=>launch(1)))}
 function launch(i){
  stage=i
  if(i===1){view('maze');level=1;score=0;round();return}
@@ -354,8 +354,8 @@ function finish(ok,msg,points,next=stage+1){
  $('#again').onclick=()=>ok?(next>6?board():launch(next)):launch(stage)
  if(stage!==1){
    let reel=document.createElement('video')
-   reel.muted=true;reel.playsInline=true;reel.src=(ok?'fuga':'baile')+'.mp4?v=4'
-   let start=ok?14.95:20.9
+   reel.muted=true;reel.playsInline=true;reel.src=(ok?'fuga':'baile')+'.mp4?v=5'
+   let start=ok?14.95:24.65
    reel.currentTime=start
    reel.ontimeupdate=()=>{if(reel.currentTime>start+2.95)reel.currentTime=start}
    
@@ -385,8 +385,8 @@ function rhythm(hard){
  arena.innerHTML='<div class="note" style="background:'+(hit?'#40f5ca':'#fb6175')+'">'+(hit?'✓':'×')+'</div>'
  meter.textContent=(hit?'Boa! '+streak+' seguidas':'Opa!')+' · '+hits+'/'+goal
  })
- playFilm('baile',0,27.8,end)
- loop(()=>{let time=film.currentTime-2.2,n=Math.floor(time/period)
+ playFilm('baile',3.75,31.55,end)
+ loop(()=>{let time=film.currentTime-5.95,n=Math.floor(time/period)
  if(n>=count){end();return}
  if(n<0){meter.textContent='Prepare-se…';return}
  if(n!==idx){if(!locked)streak=0;idx=n;locked=false
