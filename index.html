@@ -146,11 +146,24 @@ body{background:radial-gradient(#ffffff0c 1.5px,transparent 2px) 0 0/10px 10px,r
 #app #game:has(.hardCash) #task{font-size:3.8cqw}
 #app #game:has(.hardCash) #pad button{font-size:5cqw}
 #app .dance #task{font-size:4cqw}
+#app #levelBtn,#app #board .modeButton{display:block;background:#27163d;color:#ffda41;border:.65cqw solid #ffda41;width:76%;font:5cqw show;letter-spacing:.2cqw;text-align:center;padding:1.6cqw 0;border-radius:6cqw;margin:0 auto}
+#app #board .modeButton{margin-bottom:4cqw}
+#levels{width:min(91vw,51svh,490px);padding:min(5vw,3svh,24px);border:4px solid #1e1232;background:#49256b;color:white;border-radius:25px;box-shadow:0 7px #170d28;container-type:inline-size}
+#levels::backdrop{background:#130b28d9}
+#app #levels button{display:flex;align-items:center;width:100%;margin:4cqw 0;padding:4cqw;gap:3cqw;text-align:left;border-radius:4cqw}
+#levels b{font:7cqw show;min-width:25%}
+#levels span{font:bold 4.2cqw/1.2 Arial;text-transform:none;letter-spacing:0}
+#app #levels button[aria-pressed=true]{background:#49efd0}
+#levels button[aria-pressed=true]:after{content:'✓';font:bold 6cqw Arial;margin-left:auto}
+#app #levels .back{justify-content:center;color:white;background:#261639;margin-bottom:0}
+#levels h2{text-align:center}
+#app #arena.wallet6 button{height:20cqw;font-size:6cqw}
+#app #arena.wallet9 button{height:15cqw}
 </style><svg aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0"><defs><clipPath id="rosto" clipPathUnits="objectBoundingBox"><path transform="scale(0.00462962963 0.002976190476)" d="M10 142 Q13 132 13 121 L15 66 Q15 34 39 26 L81 11 Q111 3 151 10 Q169 13 180 32 Q184 42 189 75 Q204 114 200 131 L196 136 L198 158 Q208 148 208 164 Q209 173 198 184 L192 212 Q188 227 185 237 Q179 257 165 276 Q155 292 143 302 Q127 316 105 316 Q84 315 65 303 Q44 287 41 260 L38 228 Q27 222 24 205 L13 183 Q6 176 9 158 L18 156 L16 141 Z"/></clipPath></defs></svg>
 <div id="app">
-<div id="home"><div id="brand"><small>AS AVENTURAS DO</small>RONILDO<span>CACHACEIRO</span></div>
+<dialog id="levels" aria-label="Escolha o nível"></dialog><div id="home"><div id="brand"><small>AS AVENTURAS DO</small>RONILDO<span>CACHACEIRO</span></div>
 <span class="spark" style="left:6%;top:40%">✦</span><span class="spark" style="right:9%;top:35%;animation-delay:-.7s">✦</span>
-<div id="menu"><button class="hot" onclick="story()">▶ Jogar história</button><div><button class="aqua" onclick="board()">Fases</button><button onclick="cinema()">Desenhos</button></div></div></div>
+<div id="menu"><button id="levelBtn" onclick="chooseMode()"></button><button class="hot" onclick="story()">▶ Jogar história</button><div><button class="aqua" onclick="board()">Fases</button><button onclick="cinema()">Desenhos</button></div></div></div>
 <div id="board" hidden></div><video hidden id="film" playsinline webkit-playsinline preload="metadata"></video>
 <div id="game" hidden><h2></h2><p id="task"></p><div id="arena"></div><div id="track"><div></div></div><div id="meter" aria-live="polite"></div><div id="pad"></div></div>
 <button id="hold" aria-label="Pausar" hidden onclick="hold()">Ⅱ</button><div id="break" hidden><h2>INTERVALO</h2><button class="hot" onclick="hold()">▶ Continuar</button><button onclick="launch(stage)">Reiniciar fase</button><button onclick="board()">Fases</button></div><div id="result" hidden></div>
@@ -283,9 +296,9 @@ const $=s=>document.querySelector(s), X=i=>50+i*100, rand=n=>Math.floor(Math.ran
 let faults=0,level=1,score=0,busy,answer,paths,tries,frame,helped,last=-1
 const bottle='<g id="goal" stroke="#112640" stroke-width="3" stroke-linejoin="round"><path fill="#fff6da" d="M-7 -30H7V-12Q16 -7 16 0V29Q16 34 12 34H-12Q-16 34 -16 29V0Q-16 -7 -7 -12Z"/><path fill="#ffd338" d="M-9 -34H9V-25H-9Z M-16 0H16V26H-16Z"/><circle cy="13" r="13" fill="#ce3424"/><text y="19" fill="white" font-size="17" font-weight="900" text-anchor="middle" stroke="none">51</text></g>'
 function round(){
-som.stop();cancelAnimationFrame(frame);busy=false;tries=0;helped=false;$('#hint').disabled=level>1;$('#hint').textContent=level>1?'Sem dica':'Dica −8'
+som.stop();cancelAnimationFrame(frame);busy=false;tries=0;helped=false;$('#hint').disabled=level>at(3,3,2,1);$('#hint').textContent=level>at(3,3,2,1)?'Sem dica':'Dica −8'
 $('aside').hidden=true;$('#player').style.display='none';$('#level').textContent=level+'/3';$('#next').textContent=level<3?'Outra trilha ➜':'Ver o desfecho ▶';$('#score').textContent=score
-$('#msg').textContent='2 erros no total = derrota! Erros: '+faults+''
+$('#msg').textContent=modes[mode]+' • '+(mode?'Erros '+faults+'/'+at(10,5,3,2):'Tente quantas vezes quiser!')
 $('#choices').innerHTML='😮 ❤️ 👍 😂'.split(' ').map((e,i)=>'<button style="left:'+(4+25*i)+'%" onclick="go('+i+')">'+e+'</button>').join('')
 let pos=[0,1,2,3],d=pos.map(i=>'M'+X(i)+' 81'),html='',target=rand(4)
 for(let j=0;j<6;j++){
@@ -293,7 +306,7 @@ let y=81+j*42, p=j%2,order=[0,1,2,3].sort(()=>Math.random()-.5)
 let switches=[rand(2),1,rand(2)];if(!switches[0]&&!switches[2])switches[2]=1
 for(let i of order){
 let a=pos[i],b=a
-if(j>=level+3){}else if(p){if(a===1||a===2)b=3-a}
+if(j>=level+mode){}else if(p){if(a===1||a===2)b=3-a}
 else if(switches[a-a%2])b=a^1
 let x=X(a),z=X(b),bend=a===b?(a<2?-22:22):0
 let c=' C'+(x+bend)+' '+(y+21)+' '+(z+bend)+' '+(y+21)+' '+z+' '+(y+42)
@@ -320,10 +333,10 @@ player.style.left=pt.x/4+'%';player.style.top=pt.y/3.98+'%';player.style.transfo
 if(f<1){frame=requestAnimationFrame(step);return}
 som.stop()
 if(i!==answer){
-if(++faults>=2){finish(false,'Duas trilhas erradas. Volte à primeira rodada!',0);som.play('erro');return}
+if(++faults>=at(10,5,3,2)){finish(false,'Limite de erros atingido!',0);som.play('erro');return}
 som.play('erro')
 btn.disabled=true;btn.className='used';path.style.stroke='#ba5749';path.style.opacity=.47;player.style.display='none'
-$('#msg').textContent=['Última chance até o fim da fase!','Esse também não! Tente de novo.','Só sobrou um. Agora vai!'][tries-1];if([...$('#choices').children].filter(b=>!b.disabled).length===1)$('#msg').textContent='Só sobrou um. Agora vai!';busy=false
+$('#msg').textContent=mode?'Erros '+faults+'/'+at(10,5,3,2)+' • Tente outro caminho!':'Tente outro caminho!';if([...$('#choices').children].filter(b=>!b.disabled).length===1)$('#msg').textContent='Só sobrou um. Agora vai!';busy=false
 }else{
 som.play('garrafa');som.play('vitoria',.26)
 let points=Math.max(5,51-(tries-1)*15-(helped?8:0));score+=points;if(level===3)save(1,score);$('#score').textContent=score
@@ -341,8 +354,38 @@ const app=$('#app'),film=$('#film'),arena=$('#arena'),pad=$('#pad'),meter=$('#me
 let state='',tick=0,stage=0,serial=0,records={},active=false
 const names=['','A fuga da 51','O baile do Ronildo','Fugindo da Marlene','A conta do boteco','Operação supermercado','Chefão do boteco']
 const icons=['','🗺️','🪗','🩴','💸','🛒','👑']
-try{records=JSON.parse(localStorage.getItem('ronildo-v2'))||{}}catch{}
-function save(i,v){records[i]=Math.max(records[i]||0,v);try{localStorage.setItem('ronildo-v2',JSON.stringify(records))}catch{}sync()}
+const modes=['Fácil','Médio','Difícil','Hard']
+let mode=1
+try{let v=localStorage.getItem('ronildo-mode');if(/^[0-3]$/.test(v))mode=Number(v)}catch{}
+const at=(...opts)=>opts[mode]
+const scoresKey=()=>mode===3?'ronildo-v2':'ronildo-level-'+mode
+const allScores={}
+function readScores(){
+ if(!allScores[mode]){
+ let saved={}
+ try{saved=JSON.parse(localStorage.getItem(scoresKey()))||{}}catch{}
+ allScores[mode]=saved
+ }
+ records=allScores[mode]
+ $('#levelBtn').textContent='Nível • '+modes[mode]+' ▾'
+}
+function chooseMode(){
+ const d=$('#levels')
+ d.innerHTML='<h2>ESCOLHA O NÍVEL</h2>'+modes.map((name,i)=>'<button aria-pressed="'+(mode===i)+'" onclick="selectMode('+i+')"><b>'+name+'</b><span>'+['Mais vidas e tempo livre no boteco','Ritmo tranquilo e dicas extras','Menos erros e setas invertidas','Desafio máximo em todas as fases'][i]+'</span></button>').join('')+'<button class="back" onclick="this.closest(\'dialog\').close()">Voltar</button>'
+ d.showModal();d.querySelector('[aria-pressed=true]').focus()
+}
+function selectMode(i){
+ mode=i;try{localStorage.setItem('ronildo-mode',String(i))}catch{}
+ readScores();$('#levels').close()
+ if(state==='board')board();else sync()
+}
+readScores()
+const danceGoal=()=>at(7,12,17,21),danceCount=()=>at(12,16,20,24)
+const bossLife=()=>at(7,5,4,3),combo=t=>at(1,t,Math.min(3,t+1),t+1)
+const shopGoal=()=>at(8,12,16,20),shopLives=()=>at(6,5,4,3)
+const billTime=()=>at(0,150,120,90),extra=()=>at(Infinity,5,3,1)
+const dodgeLife=()=>at(5,4,3,2),dodgeTime=()=>at(14,17,20,22)
+function save(i,v){records[i]=Math.max(records[i]||0,v);try{localStorage.setItem(scoresKey(),JSON.stringify(records))}catch{}sync()}
 function sync(){
  film.muted=som.muted
  $('#volume').textContent=$('#som').textContent=som.muted?'🔇':'🔊'
@@ -362,7 +405,7 @@ function view(v){
 function home(){view('home');$('#home').hidden=false}
 function board(){
  view('board');let b=$('#board');b.hidden=false
- b.innerHTML='<h2>MODO DIFÍCIL</h2>'+names.map((n,i)=>i?'<button onclick="launch('+i+')"><b>'+icons[i]+'</b>'+i+' · '+n+'<small>'+(records[i]?'★ '+records[i]:'▶')+'</small></button>':'').join('')+'<p>'+Object.keys(records).length+' de 6 concluídas · Melhores pontuações</p>'
+ b.innerHTML='<button class=modeButton onclick="chooseMode()">Nível • '+modes[mode]+' ▾</button>'+names.map((n,i)=>i?'<button onclick="launch('+i+')"><b>'+icons[i]+'</b>'+i+' · '+n+'<small>'+(records[i]?'★ '+records[i]:'▶')+'</small></button>':'').join('')+'<p>'+Object.keys(records).length+' de 6 concluídas · Melhores pontuações</p>'
 }
 function cinema(){
  view('cinema');let b=$('#board');b.hidden=false
@@ -578,18 +621,18 @@ function launch(i){
  let dance=i===2
  view(dance?'dance':'game');$('#game').hidden=false
  $('#game h2').textContent=i+' · '+names[i].toUpperCase()
- let instructions=['','','Acerte 21 de 24 passos. Na faixa vermelha, toque a direção oposta!','Duas vidas, 22 segundos. Desvie dos chinelos nas três pistas.','90 s • 12 vales para 3 mesas. Use 3, 4 e 5 vales nessa ordem. Só 13 toques nos vales e uma correção!','Pegue 20 itens em 20 s. A lista muda! Três erros encerram a compra.','Três vidas. Pule a conta baixa e abaixe na alta. Só vale a primeira escolha!']
+ let instructions=['','','Acerte '+danceGoal()+' de '+danceCount()+' passos. '+(mode<2?'Siga as setas!':'Na faixa vermelha, toque a direção oposta!'),dodgeLife()+' vidas, '+dodgeTime()+' segundos. Desvie dos chinelos nas três pistas.',at('Sem relógio. Use 2 vales por mesa. Pode desfazer à vontade!','150 s para 3 mesas. Use 3 vales por mesa. Você pode corrigir 5 escolhas.','120 s para 3 mesas. Use 3, 4 e 5 vales. Você pode corrigir 3 escolhas.','90 s para 3 mesas. Use 3, 4 e 5 vales. Só 13 toques e uma correção!'),'Pegue '+shopGoal()+' itens em 20 s. '+(mode?'A lista muda! ':'Procure as garrafas! ')+shopLives()+' erros encerram a compra.',bossLife()+' vidas. Pule a conta baixa e abaixe na alta. '+(mode<2?'Pode trocar de ação!':'Só vale a primeira escolha!')]
  $('#task').textContent=instructions[i]
  if(dance)$('#game').className='dance'
  arena.innerHTML='<div style="font-size:27cqw;margin-top:16cqw">'+icons[i]+'</div>'
  pad.innerHTML='<button class="hot">▶ Começar</button>'
  if(i===6){
  $('#game').className='duel'
- bossScene()(0,'ready',0,-1,false,3,0,1,'O ACERTO DE CONTAS')
+ bossScene()(0,'ready',0,-1,false,bossLife(),0,1,'O ACERTO DE CONTAS')
  meter.textContent='3 assaltos • Acerte 6 moedas'
  pad.firstChild.textContent='Enfrentar Tonhão'
 }
- pad.firstChild.onclick=()=>{pad.innerHTML=arena.innerHTML='';active=true;$('#hold').hidden=false;if(i===6)boss();else if(dance)rhythm(true);else if(i===3)dodge();else if(i===4)cash();else shop()}
+ pad.firstChild.onclick=()=>{pad.innerHTML=arena.innerHTML='';active=true;$('#hold').hidden=false;if(i===6)boss();else if(dance)rhythm();else if(i===3)dodge();else if(i===4)cash();else shop()}
 }
 function finish(ok,msg,points,next=stage+1,previous=records[stage]||0){
  if(state==='result')return;let best=previous
@@ -680,7 +723,7 @@ function bossScene(){
  box(-10,438,560,112,'#d87543',0)
  for(let i=-3;i<4;i++)line(270+90*i,442,270+135*i,540,'#9f483d',4)
  line(0,492,540,492,'#9f483d',4)
- box(-5,0,550,86,K,0,0);life(19,'RONILDO',hp,3,A);life(313,'TONHÃO',6-hits,6,R);text('VS',270,58,36,Y)
+ box(-5,0,550,86,K,0,0);life(19,'RONILDO',hp,bossLife(),A);life(313,'TONHÃO',6-hits,6,R);text('VS',270,58,36,Y)
  box(88,99,364,62,flash?W:phase==='counter'?A:Y,14)
  text(caption,270,142,33,K)
  oval(104,464,77,13,'#7e3637',0);oval(417,464,111,18,'#7e3637',0)
@@ -732,24 +775,24 @@ function bossScene(){
 }
 function boss(){
  const draw=bossScene(),task=$('#task')
- let phase='',hp=3,hits=0,tier=1,high=false,action=-1,now=0,begin=0,duration=1,series=0,run=0,chain=0
+ let phase='',hp=bossLife(),hits=0,tier=1,high=false,action=-1,now=0,begin=0,duration=1,series=0,run=0,chain=0
  function set(s,seconds,label){
  phase=s;begin=now;duration=seconds;task.textContent=label
  for(let i=0;i<3;i++){let b=pad.children[i];b.disabled=i===2?s!=='counter':s!=='fly';b.classList.toggle('ready',s==='counter'&&i===2);b.classList.remove('picked')}
- meter.textContent='Vida '+hp+'/3   •   Acertos '+hits+'/6'
+ meter.textContent='Vida '+hp+'/'+bossLife()+'   •   Acertos '+hits+'/6'
  }
  function attack(){
  let next=series===0?false:series===1?true:run>=2?!high:!!rand(2)
  run=next===high?run+1:1;high=next;series++;action=-1
- set('fly',[1.16,.89,.68][tier-1],high?'Conta alta!':'Conta baixa!')
+ set('fly',at([2.3,2,1.75],[1.8,1.55,1.25],[1.44,1.15,.93],[1.16,.89,.68])[tier-1],high?'Conta alta!':'Conta baixa!')
  }
- function counter(){set('counter',[1.35,1.06,.85][tier-1],'Agora! Jogue uma moeda no Tonhão!')}
+ function counter(){set('counter',at([3,2.6,2.3],[2.4,2,1.6],[1.7,1.43,1.17],[1.35,1.06,.85])[tier-1],'Agora! Jogue uma moeda no Tonhão!')}
  controls(['↑ Pular','↓ Abaixar','Moeda'],i=>{
  if(paused||!active)return
- if(i<2&&phase==='fly'&&action===-1){action=i;for(let j=0;j<2;j++)pad.children[j].classList.toggle('picked',i===j)}
+ if(i<2&&phase==='fly'&&(mode<2||action===-1)){action=i;for(let j=0;j<2;j++)pad.children[j].classList.toggle('picked',i===j)}
  if(i===2&&phase==='counter'){set('pay',.36,'Toma aqui o troco!')}
  })
- set('ready',1.55,'Desvie de 2 contas antes de atacar!')
+ set('ready',1.55,'Desvie e depois jogue a moeda!')
  function advance(){
  switch(phase){
  case 'ready':case 'miss':attack();break
@@ -758,16 +801,16 @@ function boss(){
  else{hp--;chain=0;set('hurt',.87,hp?'Ai! Essa foi no bolso!':'Acabou o dinheiro!')}
  break
  case 'hurt':if(!hp)return finish(false,'Tonhão cobrou o fiado! '+hits+' de 6 acertos.',0);attack();break
- case 'safe':if(chain>=tier+1)counter();else attack();break
+ case 'safe':if(chain>=combo(tier))counter();else attack();break
  case 'counter':chain=0;set('miss',.85,'Perdeu a chance! Desvie outra vez.');break
  case 'pay':hits++;chain=0;som.play('garrafa');set('hit',.83,hits===6?'Dívida quitada!':'Na mosca!');break
  case 'hit':
  if(hits===6){
  let points=220+hp*15,old=records[6]||0
  save(6,points)
- return movie('festa',0,105,()=>finish(true,'Tonhão recebeu o troco! '+hp+' de 3 vidas.',points,7,old))
+ return movie('festa',0,105,()=>finish(true,'Tonhão recebeu o troco! '+hp+' de '+bossLife()+' vidas.',points,7,old))
  }
- if(hits===2||hits===4){tier++;set('ready',1.65,'Desvie de '+(tier+1)+' contas seguidas!')}else attack()
+ if(hits===2||hits===4){tier++;set('ready',1.65,'Desvie de '+(combo(tier))+' contas seguidas!')}else attack()
  }
  }
  loop(t=>{
@@ -775,18 +818,18 @@ function boss(){
  if(!active)return
  let p=(now-begin)/duration
  gauge(1-p)
- let title={ready:'VEM, TONHÃO!',fly:high?'ALTA':'BAIXA',safe:'BOA!',counter:'JOGUE A MOEDA!',pay:'LÁ VAI!',hit:hits===6?'QUITADO!':'−1 VIDA',hurt:'AI, MEU BOLSO!',miss:'IH, DEMOROU!'}[phase]
- if(phase==='fly')title+='  '+(chain+1)+'/'+(tier+1)
+ let title={ready:'VEM, TONHÃO!',fly:mode<2?(high?'ABAIXAR':'PULAR'):(high?'ALTA':'BAIXA'),safe:'BOA!',counter:'JOGUE A MOEDA!',pay:'LÁ VAI!',hit:hits===6?'QUITADO!':'−1 VIDA',hurt:'AI, MEU BOLSO!',miss:'IH, DEMOROU!'}[phase]
+ if(phase==='fly')title+='  '+(chain+1)+'/'+(combo(tier))
  draw(t,phase,p,action,high,hp,hits,tier,title)
  })
 }
 
-function rhythm(hard){
- const reverse=n=>n>=8&&(n%8>=4||n>=16&&n%2===0)
- let count=hard?24:16,goal=hard?21:10,idx=-1,hits=0,locked=false,streak=0,best=0
+function rhythm(){
+ const reverse=n=>mode===2?n>=10&&n%4===3:mode===3&&n>=8&&(n%8>=4||n>=16&&n%2===0)
+ let count=danceCount(),goal=danceGoal(),idx=-1,hits=0,locked=false,streak=0,best=0
  som.prepare();let keys=['←','↑','↓','→'],seq=[]
  for(let i=0;i<count;i++){let k=rand(4);if(i>1&&k===seq[i-1]&&k===seq[i-2])k=(k+1)%4;seq.push(k)}
- let times=[0];for(let i=0;i<count;i++)times.push(times[i]+(hard?[.92,.78,.65][Math.floor(i/8)]:1))
+ let times=[0];for(let i=0;i<count;i++)times.push(times[i]+(at(1.45,1.13,.94,[.92,.78,.65][Math.floor(i/8)])))
  function end(){finish(hits>=goal,hits+'/'+count+' acertos · Melhor sequência '+best,hits*5+best*2)}
  gauge(0)
  controls(keys,i=>{
@@ -799,16 +842,17 @@ function rhythm(hard){
  playFilm('baile',3.75,31.55,end)
  loop(()=>{let time=film.currentTime-5.95,n=times.findIndex(x=>x>time)-1
  if(n===-2){end();return}
- if(n<0){$('#task').textContent='Vermelho = toque a direção oposta';meter.textContent='Prepare-se… '+Math.min(3,Math.ceil(-time));return}
+ if(n<0){$('#task').textContent=mode<2?'Acompanhe as setas':'Vermelho = toque a direção oposta';meter.textContent='Prepare-se… '+Math.min(3,Math.ceil(-time));return}
  if(n!==idx){if(!locked)streak=0;idx=n;locked=false
- $('#task').textContent=(reverse(n)?'INVERTA':'SIGA')+' • Passo '+(n+1)+'/24 · Meta 21';$('#task').style.background=reverse(n)?'#ba1c40':'#201330'
+ $('#task').textContent=(reverse(n)?'INVERTA':'SIGA')+' • Passo '+(n+1)+'/'+count+' · Meta '+goal;$('#task').style.background=reverse(n)?'#ba1c40':'#201330'
  arena.innerHTML='<div class="note">'+keys[seq[n]]+'</div>'+(n<count-1?'<div class="ahead">'+(reverse(n+1)?'Inverta ':'Depois ')+keys[seq[n+1]]+'</div>':'')
  
+ if(mode<2)Array.from(pad.children).forEach((b,i)=>b.classList.toggle('on',seq[n]===i))
  meter.textContent='Acertos '+hits+'/'+goal+' · Série '+streak}
  })
 }
 function dodge(){
- let lane=1,life=2,things=[],last=-1,spawn=.4,escaped=0
+ let lane=1,life=dodgeLife(),duration=dodgeTime(),things=[],last=-1,spawn=.4,escaped=0
  arena.className='road'
  arena.innerHTML=[0,1,2].map(i=>'<div class="lane" style="left:'+i*33.333+'%"></div>').join('')+'<div class="piece runner" style="top:83%"><img alt="Ronildo"></div>'
  let hero=arena.lastChild;hero.firstChild.src=$('.head img').src
@@ -817,20 +861,32 @@ function dodge(){
  arena.onclick=e=>{if(active)move(Math.max(0,Math.min(2,Math.floor((e.clientX-arena.getBoundingClientRect().left)/arena.clientWidth*3))))}
  $('#task').textContent='Desvie dos chinelos. A pista vermelha avisa onde vai cair!'
  loop(t=>{
- if(t>=spawn&&t<21.1){
+ if(t>=spawn&&t<duration-at(1.65,1.35,1.1,.9)){
  let j=last<0?rand(3):(last+1+rand(2))%3;last=j
- let lanes=t>4&&(t>13||rand(3)!==0)?[j,(j+1+rand(2))%3]:[j]
+ let lanes=at(false,t>10&&rand(4)===0,t>7&&rand(2)===0,t>4&&(t>13||rand(3)!==0))?[j,(j+1+rand(2))%3]:[j]
  for(let k of lanes){let o=document.createElement('div');o.className='piece';o.textContent='🩴';o.style.left=(k+.5)*100/3+'%';arena.append(o);things.push({o,j:k,start:t})}
- spawn=t+1.02-t*.022}
- for(let v of things){let y=(t-v.start)*(80+v.start*1.95)-12;v.o.style.top=y+'%';v.o.style.rotate=(y*5)+'deg'
+ spawn=t+at(1.58,1.3,1.15,1.02)-t*at(.01,.016,.019,.022)}
+ for(let v of things){let y=(t-v.start)*(at(49,59,70,80)+v.start*at(.9,1.2,1.6,1.95))-12;v.o.style.top=y+'%';v.o.style.rotate=(y*5)+'deg'
  if(!v.done&&y>=74){v.done=true;if(lane===v.j){life--;v.o.textContent='💥';som.play('garrafa');pop(50,62,'Ai, Marlene!',true)}else escaped++}if(y>115)v.o.remove()}
  things=things.filter(v=>v.o.isConnected)
  for(let j=0;j<3;j++)arena.children[j].classList.toggle('warn',things.some(v=>v.j===j&&t-v.start<.44))
- gauge(t/22);meter.textContent='❤️'.repeat(life)+' · '+Math.ceil(22-t)+' s · '+escaped+' desvios'
- if(!life||t>=22)finish(!!life,life?'Escapou de '+escaped+' chinelos!':'Marlene acertou em cheio!',life*35+escaped*3)
+ gauge(t/duration);meter.textContent='❤️'.repeat(life)+' · '+Math.ceil(duration-t)+' s · '+escaped+' desvios'
+ if(!life||t>=duration)finish(!!life,life?'Escapou de '+escaped+' chinelos!':'Marlene acertou em cheio!',life*35+escaped*3)
  })
 }
 function splitBill(){
+ if(mode<2){
+ let size=mode+2
+ for(let attempt=0;attempt<80;attempt++){
+ let bag=Array.from({length:mode?32:16},(_,i)=>i+1),raw=Array.from({length:size*3},()=>bag.splice(rand(bag.length),1)[0]),values=[...raw].sort((a,b)=>a-b)
+ let groups=[0,1,2].map(j=>raw.slice(j*size,(j+1)*size)),targets=groups.map(g=>g.reduce((a,b)=>a+b,0))
+ if(new Set(targets).size!==3)continue
+ let sol=groups.map(g=>g.reduce((m,v)=>m|(1<<values.indexOf(v)),0))
+ return {values,targets,sol}
+ }
+ return mode?{values:[1,2,3,4,5,6,7,8,9],targets:[6,15,24],sol:[7,56,448]}:{values:[1,2,3,4,5,6],targets:[3,7,11],sol:[3,12,48]}
+ }
+
  // Enumerate 3- and 4-voucher subsets. The remaining five must cover the last bill.
  for(let attempt=0;attempt<400;attempt++){
  let bag=Array.from({length:65},(_,i)=>i+2),raw=Array.from({length:12},()=>bag.splice(rand(bag.length),1)[0])
@@ -855,11 +911,11 @@ function cash(){
  billPause=stop=>{if(stop)frozen=performance.now();else origin+=performance.now()-frozen}
  function expired(){
  elapsed=(performance.now()-origin)/1000
- if(elapsed<90)return false
+ if(!billTime()||elapsed<billTime())return false
  fail('Tempo esgotado! Solução em reais');return true
  }
- let caps=[3,4,5],start=[0,3,7],money=i=>values[i]
- arena.className='counter hardCash'
+ let caps=at([2,2,2],[3,3,3],[3,4,5],[3,4,5]),start=[0,caps[0],caps[0]+caps[1]],money=i=>values[i]
+ arena.className='counter hardCash wallet'+values.length
  arena.innerHTML='<div class="tabs"></div><div class="wallet">'+values.map((v,i)=>'<button aria-label="Vale de '+v+' reais">R$ '+v+'</button>').join('')+'</div><div class="receipt"></div>'
  const buttons=[...arena.querySelectorAll('button')]
  pad.innerHTML='<button>↶ Desfazer</button><button class="hot">Pagar tudo</button>'
@@ -867,68 +923,68 @@ function cash(){
  let reveal=sol.map((m,j)=>targets[j]+' = '+values.filter((_,i)=>m&(1<<i)).join(' + ')).join('<br>')
  finish(false,reason+'<br>'+reveal,0)
  }
- function hud(){meter.textContent=(13-taps)+' toques restantes  •  '+Math.ceil(90-elapsed)+' s';gauge(1-elapsed/90)}
+ function hud(){meter.textContent=mode?(values.length+extra()-taps)+' toques restantes  •  '+Math.ceil(billTime()-elapsed)+' s':'Sem tempo limite • '+picked.length+'/6 vales';gauge(mode?1-elapsed/billTime():picked.length/6)}
  function display(){
- let row=picked.length<3?0:picked.length<7?1:2
- $('#task').textContent=picked.length===12?'Confira os valores e pague as três contas.':'Mesa '+(row+1)+' · Use exatamente '+caps[row]+' vales. Guarde os outros para depois.'
+ let row=picked.length<start[1]?0:picked.length<start[2]?1:2
+ $('#task').textContent=picked.length===values.length?'Confira os valores e pague as três contas.':'Mesa '+(row+1)+' · Use exatamente '+caps[row]+' vales. Guarde os outros para depois.'
  let good=true
  $('.tabs').innerHTML=targets.map((v,k)=>{
  let part=picked.slice(start[k],start[k]+caps[k]),total=part.reduce((x,i)=>x+money(i),0),full=part.length===caps[k],ok=full&&total===v
  if(!ok)good=false
  return '<div class="'+(ok?'paid':full?'over':row===k?'chosen':'')+'"><span>MESA '+(k+1)+' · '+caps[k]+' VALES</span><b>R$ '+v+'</b><span>'+total+' / '+v+'</span></div>'
  }).join('')
- buttons.forEach((b,i)=>{let k=picked.indexOf(i);b.disabled=k>=0||picked.length>=12;b.classList.toggle('spent',k>=0);b.textContent=k<0?'R$ '+money(i):'M'+(k<3?1:k<7?2:3)+' · '+money(i)})
+ buttons.forEach((b,i)=>{let k=picked.indexOf(i);b.disabled=k>=0||picked.length>=values.length;b.classList.toggle('spent',k>=0);b.textContent=k<0?'R$ '+money(i):'M'+(k<start[1]?1:k<start[2]?2:3)+' · '+money(i)})
  let pieces=picked.slice(start[row]).map(money)
  $('.receipt').textContent=pieces.length?pieces.join(' + ')+' = '+pieces.reduce((x,y)=>x+y,0):'Toque nos vales para começar'
- pad.firstChild.disabled=!picked.length||taps>picked.length;pad.lastChild.disabled=!good
+ pad.firstChild.disabled=!picked.length||taps-picked.length>=extra();pad.lastChild.disabled=!good
  hud()
  
  }
  buttons.forEach((b,i)=>b.onclick=()=>{
- if(paused||!active||expired()||picked.includes(i)||picked.length>=12)return
+ if(paused||!active||expired()||picked.includes(i)||picked.length>=values.length)return
  picked.push(i);taps++
- let row=picked.length<=3?0:picked.length<=7?1:2
+ let row=picked.length<=start[1]?0:picked.length<=start[2]?1:2
  if(picked.length===start[row]+caps[row]){
  let total=picked.slice(start[row]).reduce((x,j)=>x+money(j),0)
  if(total!==targets[row]){
- if(taps>picked.length)return fail('Mesa '+(row+1)+' errada! Solução em reais')
- picked.pop();display();$('#task').textContent='Valor errado! Devolvi o último vale. Você já usou sua correção.';return
+ if(taps-picked.length>=extra())return fail('Mesa '+(row+1)+' errada! Solução em reais')
+ picked.pop();display();$('#task').textContent=mode?'Valor errado! Correções restantes • '+(extra()-taps+picked.length):'Devolvi o último vale. Tente outra soma!';return
  }
  som.play('garrafa')
  }
  display()
  })
- pad.firstChild.onclick=()=>{if(paused||expired()||taps>picked.length||!picked.length)return;picked.pop();display()}
- pad.lastChild.onclick=()=>{if(!paused&&!expired()&&!pad.lastChild.disabled)finish(true,'As três mesas pagas em '+taps+' toques!',150+Math.ceil(90-elapsed)+(taps===12?25:0))}
+ pad.firstChild.onclick=()=>{if(paused||expired()||taps-picked.length>=extra()||!picked.length)return;picked.pop();display()}
+ pad.lastChild.onclick=()=>{if(!paused&&!expired()&&!pad.lastChild.disabled)finish(true,'As três mesas pagas em '+taps+' toques!',150+(mode?Math.ceil(billTime()-elapsed):0)+(taps===values.length?25:0))}
  display()
  loop(()=>{if(!expired())hud()})
 }
 function shop(){
- let got=0,next=0,errors=0,elapsed=0,items=['🍾','☕','🍋','🧀'],target=rand(4)
+ let wave=0,goal=shopGoal(),penalty=at(0,1,1,2),got=0,next=0,errors=0,elapsed=0,items=['🍾','☕','🍋','🧀'],target=0
  arena.className='shelves';gauge(0)
  loop(t=>{
- elapsed=t;if(t>=20)return finish(false,got+'/20 itens no carrinho!',0)
- if(t>=next){next=t+1.45-.026*t
+ elapsed=t;if(t>=20)return finish(false,got+'/'+goal+' itens no carrinho!',0)
+ if(t>=next){next=t+at(2.2,1.9,1.65,1.45)-at(.012,.016,.022,.026)*t
  arena.querySelectorAll('.tile').forEach(b=>b.remove())
- target=(target+1+rand(3))%4
- $('#task').textContent='Pegue só '+items[target]+' '+items[target]+'   •   Erro −2   •   Vidas '+(3-errors)
+ if(mode&&wave++%(mode===1?2:1)===0)target=(target+1+rand(3))%4
+ $('#task').textContent='Pegue só '+items[target]+' '+items[target]+'   •   Erro −'+penalty+'   •   Vidas '+(shopLives()-errors)
  let cells=Array.from({length:9},(_,i)=>i)
- for(let j=0;j<(t<8?5:7);j++){
+ for(let j=0;j<(at(3,4,5,t<8?5:7));j++){
  let item=items[j<2?target:(target+1+rand(3))%4],x=cells.splice(rand(cells.length),1)[0],el=document.createElement('button'),y=18+32*Math.floor(x/3),left=17+33*(x%3)
  el.className='tile';el.style.top=y+'%';el.style.left=left+'%';el.textContent=item
  el.onclick=()=>{if(paused||!active||!el.isConnected)return
  let hit=item===items[target]
- if(!hit&&++errors===3)return finish(false,'Três itens errados! A lista muda a cada rodada.',0)
- got=Math.max(0,got+(hit?1:-2));el.remove();som.play('garrafa')
- $('#task').textContent='Pegue só '+items[target]+' '+items[target]+'   •   Erro −2   •   Vidas '+(3-errors)
- pop(left,y,hit?'+1':'−2',!hit);gauge(got/20)
- if(got===20)finish(true,'Lista completa! '+errors+' erros.',125+Math.ceil(20-elapsed)+(3-errors)*10)}
+ if(!hit&&++errors===shopLives())return finish(false,'Você esgotou as chances!',0)
+ got=Math.max(0,got+(hit?1:-penalty));el.remove();som.play('garrafa')
+ $('#task').textContent='Pegue só '+items[target]+' '+items[target]+'   •   Erro −'+penalty+'   •   Vidas '+(shopLives()-errors)
+ pop(left,y,hit?'+1':'−'+penalty,!hit);gauge(got/goal)
+ if(got===goal)finish(true,'Lista completa! '+errors+' erros.',125+Math.ceil(20-elapsed)+(shopLives()-errors)*10)}
  arena.append(el)}}
- meter.textContent=got+'/20 itens · '+Math.ceil(20-t)+' s'
+ meter.textContent=got+'/'+goal+' itens · '+Math.ceil(20-t)+' s'
  })
 }
 document.addEventListener('keydown',e=>{
- if(e.repeat)return;if(active&&e.key.toLowerCase()==='p'){hold();return}if(paused)return
+ if(e.repeat||$('#levels').open)return;if(active&&e.key.toLowerCase()==='p'){hold();return}if(paused)return
  if(active&&stage===6){
  let i=['ArrowUp','ArrowDown',' '].indexOf(e.key)
  if(i>=0){e.preventDefault();pad.children[i]?.click();return}
