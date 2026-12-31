@@ -124,6 +124,16 @@ body{background:radial-gradient(#ffffff0c 1.5px,transparent 2px) 0 0/10px 10px,r
 .burst{position:absolute;pointer-events:none;z-index:4;white-space:nowrap;font:7cqw show;text-shadow:0 .6cqw #220e35,0 0 1.2cqw #220e35;animation:rise .68s ease-out both}
 @keyframes rise{from{transform:translate(-50%,-45%)}to{transform:translate(-50%,-160%);opacity:0}}
 #app #game.dance h2{left:28%;width:55%;font-size:4.6cqw;top:2.8%}
+#app .duel{background:radial-gradient(ellipse at 50% 55%,#bd5147,#531e45 58%,#251332)}
+#app #game.duel #task{font-size:4cqw;margin:1.5cqw auto}
+#app #arena.boss{height:92cqw;margin:1cqw 4cqw;background:#20132d;box-shadow:0 1cqw #1b102e}
+#arena.boss canvas{display:block;width:100%;height:100%}
+#app .duel #pad{gap:1.2cqw;width:98%}
+#app .duel #pad button.dir{width:30.8%;padding:1cqw .3cqw;min-height:16cqw;border-radius:3cqw;font:5cqw show,sans-serif;letter-spacing:0}
+#app .duel #pad .picked,#app .duel #pad .ready{background:#41ebce;transform:translateY(-.6cqw)}
+#app .duel #pad .ready{box-shadow:0 1cqw #171029,0 0 4cqw #45e7ce}
+#app .duel #pad button:disabled{opacity:.48}
+#app .duel #meter{font-size:4.6cqw;word-spacing:.6cqw}
 </style><svg aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0"><defs><clipPath id="rosto" clipPathUnits="objectBoundingBox"><path transform="scale(0.00462962963 0.002976190476)" d="M10 142 Q13 132 13 121 L15 66 Q15 34 39 26 L81 11 Q111 3 151 10 Q169 13 180 32 Q184 42 189 75 Q204 114 200 131 L196 136 L198 158 Q208 148 208 164 Q209 173 198 184 L192 212 Q188 227 185 237 Q179 257 165 276 Q155 292 143 302 Q127 316 105 316 Q84 315 65 303 Q44 287 41 260 L38 228 Q27 222 24 205 L13 183 Q6 176 9 158 L18 156 L16 141 Z"/></clipPath></defs></svg>
 <div id="app">
 <div id="home"><div id="brand"><small>AS AVENTURAS DO</small>RONILDO<span>CACHACEIRO</span></div>
@@ -316,7 +326,7 @@ $('#hint').onclick=()=>{if(busy)return;let other=[...$('#choices').children].map
 let b=$('#choices').children[other[rand(other.length)]];b.disabled=true;b.className='used';helped=true;$('#hint').disabled=true;$('#hint').textContent='Usada';$('#msg').textContent='Eliminei um caminho errado!'}
 const app=$('#app'),film=$('#film'),arena=$('#arena'),pad=$('#pad'),meter=$('#meter'),result=$('#result'),resume=$('#resume'),skip=$('#skip')
 let state='',tick=0,stage=0,serial=0,records={},active=false
-const names=['','A fuga da 51','O baile do Ronildo','Fugindo da Marlene','A conta do boteco','Operação supermercado','Rei do boteco']
+const names=['','A fuga da 51','O baile do Ronildo','Fugindo da Marlene','A conta do boteco','Operação supermercado','Chefão do boteco']
 const icons=['','🗺️','🪗','🩴','💸','🛒','👑']
 try{records=JSON.parse(localStorage.getItem('ronildo-v2'))||{}}catch{}
 function save(i,v){records[i]=Math.max(records[i]||0,v);try{localStorage.setItem('ronildo-v2',JSON.stringify(records))}catch{}sync()}
@@ -364,15 +374,21 @@ function story(){movie('baile',0,31.75,()=>movie('fuga',0,8.35,()=>launch(1)))}
 function launch(i){
  stage=i
  if(i===1){view('maze');level=1;score=0;round();return}
- let dance=i===2||i===6
+ let dance=i===2
  view(dance?'dance':'game');$('#game').hidden=false
  $('#game h2').textContent=i+' · '+names[i].toUpperCase()
- let instructions=['','','Toque na seta que acender no ritmo do forró. Acerte 10 de 16.','Toque na pista livre. Evite os chinelos por 18 segundos!','Quite três contas. Use menos notas e moedas para ganhar bônus!','Junte 10 garrafas em 18 s. Cebola tira uma, estrela vale duas!','Tonhão fez 15 pontos. Supere a marca em 24 passos cada vez mais rápidos!']
+ let instructions=['','','Toque na seta que acender no ritmo do forró. Acerte 10 de 16.','Toque na pista livre. Evite os chinelos por 18 segundos!','Quite três contas. Use menos notas e moedas para ganhar bônus!','Junte 10 garrafas em 18 s. Cebola tira uma, estrela vale duas!','Pule ou abaixe para desviar das contas. Depois, devolva o troco com a moeda!']
  $('#task').textContent=instructions[i]
  if(dance)$('#game').className='dance'
  arena.innerHTML='<div style="font-size:27cqw;margin-top:16cqw">'+icons[i]+'</div>'
  pad.innerHTML='<button class="hot">▶ Começar</button>'
- pad.firstChild.onclick=()=>{pad.innerHTML=arena.innerHTML='';active=true;$('#hold').hidden=false;if(dance)rhythm(i===6);else if(i===3)dodge();else if(i===4)cash();else shop()}
+ if(i===6){
+ $('#game').className='duel'
+ bossScene()(0,'ready',0,-1,false,5,0,1,'O ACERTO DE CONTAS')
+ meter.textContent='3 assaltos • Acerte 6 moedas'
+ pad.firstChild.textContent='Enfrentar Tonhão'
+}
+ pad.firstChild.onclick=()=>{pad.innerHTML=arena.innerHTML='';active=true;$('#hold').hidden=false;if(i===6)boss();else if(dance)rhythm(false);else if(i===3)dodge();else if(i===4)cash();else shop()}
 }
 function finish(ok,msg,points,next=stage+1){
  if(state==='result')return;let best=records[stage]||0
@@ -380,7 +396,11 @@ function finish(ok,msg,points,next=stage+1){
  result.hidden=false
  result.innerHTML='<div><strong>'+(ok?icons[stage]:'😵')+'</strong><h2>'+(ok?(stage===6?'REI DO BOTECO!':'MANDOU BEM!'):'DEU RUIM!')+'</h2><p>'+msg+'</p><p>'+(ok?'★ '+points+' pontos'+(points>best?' · Novo recorde!':' · Melhor '+best):'Mais uma tentativa?')+'</p><button class="hot" id="again">'+(ok?(next>6?'Ver placar':'Próxima fase ➜'):'Tentar de novo')+'</button><button onclick="board()">Fases</button><button onclick="home()">Início</button></div>'
  $('#again').onclick=()=>ok?(next>6?board():launch(next)):launch(stage)
- if(stage!==1){
+ if(stage===6){
+ som.prepare();som.play(ok?'vitoria':'erro')
+ if(ok)result.querySelector('strong').textContent='🏆'
+}
+ if(stage!==1&&stage!==6){
    let reel=document.createElement('video')
    reel.muted=true;reel.playsInline=true;reel.src=(ok?'fuga':'baile')+'.mp4?v=5'
    let start=ok?14.95:24.65
@@ -395,7 +415,7 @@ function finish(ok,msg,points,next=stage+1){
 }
 function loop(fn){
  let id=serial,ms=0,last=performance.now()
- function step(now){if(id!==serial)return;if(!paused&&!document.hidden)ms+=Math.min(80,now-last);last=now;if(!paused&&!document.hidden)fn(ms/1000);if(id===serial)tick=requestAnimationFrame(step)}
+ function step(now){if(id!==serial)return;if(!paused&&!document.hidden)ms+=Math.min(stage===6?220:80,now-last);last=now;if(!paused&&!document.hidden)fn(ms/1000);if(id===serial)tick=requestAnimationFrame(step)}
  tick=requestAnimationFrame(step)
 }
 function controls(keys,fn){
@@ -421,6 +441,137 @@ function pop(x,y,text,bad=false){
  el.style.cssText='left:'+x+'%;top:'+y+'%;color:'+(bad?'#ff8790':'#ffeb55')
  arena.append(el);el.onanimationend=()=>el.remove()
 }
+function bossScene(){
+ arena.className='boss'
+ arena.innerHTML='<canvas width="810" height="810" aria-label="Ronildo enfrenta Tonhão no Bar do Zé"></canvas>'
+ const c=arena.firstChild.getContext('2d'),face=$('.head img'),mask=new Path2D($('#rosto path').getAttribute('d'))
+ const K='#20132d',Y='#ffcf39',A='#39e9c6',R='#f34b50',W='#fff0cf',S='#d77b4b'
+ c.scale(1.5,1.5);c.lineCap=c.lineJoin='round'
+ function fill(f,b=5){c.fillStyle=f;c.fill();if(b){c.lineWidth=b;c.strokeStyle=K;c.stroke()}}
+ function box(x,y,w,h,f,r=6,b=5){c.beginPath();c.roundRect(x,y,w,h,r);fill(f,b)}
+ function oval(x,y,w,h,f,b=5){c.beginPath();c.ellipse(x,y,w,h,0,0,7);fill(f,b)}
+ function line(x,y,X,H,f,w=6){c.beginPath();c.moveTo(x,y);c.lineTo(X,H);c.strokeStyle=f;c.lineWidth=w;c.stroke()}
+ function text(s,x,y,n,f=W){c.fillStyle=f;c.textAlign='center';c.font=n+'px show, sans-serif';c.fillText(s,x,y)}
+ function joint(x,y,u,v,x2,y2,w,f){for(let col of [K,f]){let n=col===K?w+9:w;line(x,y,u,v,col,n);line(u,v,x2,y2,col,n)}}
+ function coin(x,y){oval(x,y,25,25,Y);oval(x,y,16,16,'#fca332',2);text('$',x,y+11,26,K)}
+ function life(x,name,n,max,f){
+ text(name,x+104,39,30);box(x,51,208,24,K,9,0)
+ for(let i=0;i<max;i++)box(x+4+i*200/max,55,200/max-3,16,i<n?f:'#513951',4,0)
+ }
+ return function draw(t,phase,p,action,high,hp,hits,tier,caption){
+ let bob=Math.sin(t*6),hit=phase==='hit',ouch=phase==='hurt',throwing=phase==='pay',q=phase==='fly',def=q||ouch||phase==='safe'
+ let flash=(hit||ouch)&&p<.24
+ c.save()
+ if(flash)c.translate(Math.sin(p*80)*4,Math.cos(p*76)*4)
+ box(-10,-10,560,560,'#49213c',0,0)
+ for(let j=0;j<5;j++)for(let i=-1;i<6;i++)box(i*100+48*(j%2),78+45*j,96,41,'#733247',4,0)
+ for(let i=0;i<12;i++){
+ let x=20+i*46,y=156+(i%3)*8,f=[A,'#d97a3c','#a06fc4'][i%3]
+ box(x-5,y-28,11,40,f,3,3);box(x-14,y,29,64-(i%3)*8,f,9,4);box(x-12,y+14,25,24,W,1,0)
+ }
+ box(-10,216,560,17,'#f89e54');box(-10,306,560,164,'#98403a')
+ for(let i=0;i<11;i++)line(i*55,312,i*55,441,'#692939',5)
+ box(-10,281,560,28,'#f4a04a')
+ box(-10,438,560,112,'#d87543',0)
+ for(let i=-3;i<4;i++)line(270+90*i,442,270+135*i,540,'#9f483d',4)
+ line(0,492,540,492,'#9f483d',4)
+ box(-5,0,550,86,K,0,0);life(19,'RONILDO',hp,5,A);life(313,'TONHÃO',6-hits,6,R);text('VS',270,58,36,Y)
+ box(88,99,364,62,flash?W:phase==='counter'?A:Y,14)
+ text(caption,270,142,33,K)
+ oval(104,464,77,13,'#7e3637',0);oval(417,464,111,18,'#7e3637',0)
+ // Tonhão
+ c.save();c.translate(412+(hit?26*Math.sin(Math.PI*p):0),462)
+ for(let i of [-1,1]){joint(38*i,-85,51*i,-50,56*i,-13,34,'#315677');box(55*i-25,-28,57,29,K,13)}
+ c.translate(0,4*bob)
+ let arm=q?Math.min(1,p*4):0
+ joint(67,-167,98,-115,72,-82,35,S);oval(73,-82,22,23,S)
+ oval(0,-128,91,90,R);box(-58,-185,116,130,'#2b6776',22)
+ for(let i of [-1,1])line(i*40,-203,i*30,-161,W,11)
+ text('FIADO',0,-117,34,W);text('SÓ AMANHÃ',0,-89,20,Y)
+ c.save();c.translate(0,-228);c.rotate(hit?.24:.04*bob)
+ oval(-62,0,14,19,S);oval(62,0,14,19,S);box(-61,-54,122,121,S,41)
+ oval(0,-45,65,24,K);oval(-37,-57,34,21,K);oval(26,-59,36,18,K)
+ for(let i of [-1,1]){
+ oval(24*i,-5,17,19,W,3)
+ if(hit){line(24*i-8,-13,24*i+8,3,K);line(24*i+8,-13,24*i-8,3,K)}
+ else oval(24*i-6,-4,6,9,K,0)
+ line(i*7,-20,i*45,-32,K,10)
+ }
+ oval(0,40,19,phase==='counter'?15:8,K)
+ for(let i of [-1,1]){c.save();c.rotate(i*.23);oval(24*i,21,27,11,K);c.restore()}
+ oval(-3,12,17,12,'#f49466',3);c.restore()
+ joint(-62,-170,-104,-120-38*arm,-88-47*arm,-174+arm*(high?-26:82),32,S)
+ oval(-88-47*arm,-174+arm*(high?-26:82),24,24,S);c.restore()
+ // Ronildo
+ c.save();let crouch=def&&action===1,jump=def&&action===0
+ c.translate(102-(ouch?20*Math.sin(Math.PI*p):0),461-(jump?73+7*Math.sin(p*Math.PI):0))
+ let waist=crouch?-30:-65
+ for(let i of [-1,1]){joint(17*i,waist,(crouch?47:25)*i,waist/2-9,29*i,-10,18,'#a55e42');box(29*i-16,-18,42,20,A,8)}
+ c.translate(0,waist+(crouch?13:0)+bob*3);if(crouch)c.scale(1,.79)
+ joint(-31,-58,-60,-29,-42,-11,16,'#a55e42')
+ box(-42,-33,84,48,'#31769a',15);box(-46,-87,92,68,Y,18);text('R',0,-40,38,K)
+ joint(32,-56,56,-37,throwing?96:61,throwing?-57:-70,17,'#a55e42');oval(throwing?96:61,throwing?-57:-70,14,14,'#a55e42')
+ c.save();c.rotate(ouch?-.28:.08*bob);c.translate(-42,-194);c.scale(.39,.39)
+ c.save();c.clip(mask);if(face.complete)c.drawImage(face,0,0,216,336);c.restore();c.strokeStyle=K;c.lineWidth=10;c.stroke(mask);c.restore();c.restore()
+ if(q||phase==='safe'){
+ let x=q?308-206*p:102-165*p,y=high?251:426
+ for(let i=0;i<3;i++)line(x+25,y+i*11-10,x+55+i*9,y+i*11-10,Y,4)
+ c.save();c.translate(x,y);c.rotate(.18*Math.sin(t*15));box(-35,-23,70,46,W,3,4);text('R$ 51',0,9,25,K);c.restore()
+ }
+ if(throwing)coin(190+191*p,340-54*Math.sin(Math.PI*p))
+ if(phase==='counter')coin(228,324+bob*7)
+ if(hit||ouch)for(let i=0;i<9;i++){let a=i*6.28/9;oval((hit?399:99)+Math.cos(a)*(39+p*96),315+Math.sin(a)*(39+p*96),7,7,Y,2)}
+ box(150,484,240,43,K,17,0);text('ASSALTO '+tier+' / 3',270,515,26,Y)
+ c.restore()
+ }
+}
+function boss(){
+ const draw=bossScene(),task=$('#task')
+ let phase='',hp=5,hits=0,tier=1,high=false,action=-1,now=0,begin=0,duration=1,series=0,run=0,chain=0
+ function set(s,seconds,label){
+ phase=s;begin=now;duration=seconds;task.textContent=label
+ for(let i=0;i<3;i++){let b=pad.children[i];b.disabled=i===2?s!=='counter':s!=='fly';b.classList.toggle('ready',s==='counter'&&i===2);b.classList.remove('picked')}
+ meter.textContent='Vida '+hp+'/5   •   Acertos '+hits+'/6'
+ }
+ function attack(){
+ let next=series===0?false:series===1?true:run>=2?!high:!!rand(2)
+ run=next===high?run+1:1;high=next;series++;action=-1
+ set('fly',[1.85,1.45,1.15][tier-1],high?'Conta alta! Toque em Abaixar.':'Conta baixa! Toque em Pular.')
+ }
+ function counter(){set('counter',[2.2,1.85,1.5][tier-1],'Agora! Jogue uma moeda no Tonhão!')}
+ controls(['↑ Pular','↓ Abaixar','Moeda'],i=>{
+ if(paused||!active)return
+ if(i<2&&phase==='fly'){action=i;for(let j=0;j<2;j++)pad.children[j].classList.toggle('picked',i===j)}
+ if(i===2&&phase==='counter'){set('pay',.36,'Toma aqui o troco!')}
+ })
+ set('ready',1.55,'Desvie da conta e devolva o troco!')
+ function advance(){
+ switch(phase){
+ case 'ready':case 'miss':attack();break
+ case 'fly':
+ if(action===(high?1:0)){chain++;set('safe',.35,'Passou raspando!')}
+ else{hp--;chain=0;set('hurt',.87,hp?'Ai! Essa foi no bolso!':'Acabou o dinheiro!')}
+ break
+ case 'hurt':if(!hp)return finish(false,'Tonhão cobrou o fiado! '+hits+' de 6 acertos.',0);attack();break
+ case 'safe':if(chain>=tier)counter();else attack();break
+ case 'counter':chain=0;set('miss',.85,'Perdeu a chance! Desvie outra vez.');break
+ case 'pay':hits++;chain=0;som.play('garrafa');set('hit',.83,hits===6?'Dívida quitada!':'Na mosca!');break
+ case 'hit':
+ if(hits===6)return finish(true,'Tonhão recebeu o troco! '+hp+' de 5 vidas.',180+hp*10)
+ if(hits===2||hits===4){tier++;set('ready',1.65,'Desvie de '+tier+' contas seguidas!')}else attack()
+ }
+ }
+ loop(t=>{
+ now=t;if(now-begin>=duration)advance()
+ if(!active)return
+ let p=(now-begin)/duration
+ gauge(1-p)
+ let title={ready:'VEM, TONHÃO!',fly:high?'↓ ABAIXAR':'↑ PULAR',safe:'BOA!',counter:'JOGUE A MOEDA!',pay:'LÁ VAI!',hit:hits===6?'QUITADO!':'−1 VIDA',hurt:'AI, MEU BOLSO!',miss:'IH, DEMOROU!'}[phase]
+ if(phase==='fly'&&tier>1)title+='  '+(chain+1)+'/'+tier
+ draw(t,phase,p,action,high,hp,hits,tier,title)
+ })
+}
+
 function rhythm(hard){
  let count=hard?24:16,goal=hard?16:10,idx=-1,hits=0,locked=false,streak=0,best=0
  som.prepare();let keys=['←','↑','↓','→'],seq=[]
@@ -517,8 +668,12 @@ function shop(){
 }
 document.addEventListener('keydown',e=>{
  if(e.repeat)return;if(active&&e.key.toLowerCase()==='p'){hold();return}if(paused)return
+ if(active&&stage===6){
+ let i=['ArrowUp','ArrowDown',' '].indexOf(e.key)
+ if(i>=0){e.preventDefault();pad.children[i]?.click();return}
+ }
  let keys=stage===3?['ArrowLeft','ArrowDown','ArrowRight']:['ArrowLeft','ArrowUp','ArrowDown','ArrowRight']
- if(active&&keys.includes(e.key)&&(stage===2||stage===6||stage===3)){e.preventDefault();pad.children[keys.indexOf(e.key)]?.click()}
+ if(active&&keys.includes(e.key)&&(stage===2||stage===3)){e.preventDefault();pad.children[keys.indexOf(e.key)]?.click()}
  if(e.key==='Escape')home()
 })
 document.addEventListener('click',e=>{if(!paused&&!som.muted&&bgAllowed()&&!e.target.closest('#volume,#som'))som.start()},true)
